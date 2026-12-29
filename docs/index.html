@@ -73,6 +73,7 @@ nav .btn { padding: 8px 16px; font-size: .88rem; }
 .wall-card .legend { display: flex; gap: 16px; flex-wrap: wrap; margin-top: 14px; font-size: .8rem; color: var(--ink-2); }
 .wall-card .legend span::before { content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px;
                                   vertical-align: -1px; background: var(--c); }
+.wall-card .src { margin-top: 12px; font-size: .8rem; color: var(--ink-2); }
 @media (max-width: 900px) { .hero .wrap { grid-template-columns: 1fr; } .hero { padding-top: 100px; } }
 
 /* climb scene */
@@ -197,6 +198,7 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 10px 26px; justify-content: 
       <div class="top"><span>Data Analyst postings · 1 yr experience</span><span><b id="heroCount">45</b> / <span data-k="market">192</span> within reach</span></div>
       <div class="wall" id="heroWall"></div>
       <div class="legend"><span style="--c: var(--have)">within reach today</span><span style="--c: var(--tile)">not yet</span></div>
+      <div class="src">Real ads from Naukri, mostly late 2024. <a href="#data">Where these come from</a></div>
     </div>
   </div>
 </header>
@@ -274,6 +276,28 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 10px 26px; justify-content: 
   </div>
 </section>
 
+<section class="kicker reveal" id="data">
+  <div class="wrap">
+    <div class="eyebrow">The data</div>
+    <h2><span data-k="market">192</span> postings from where?</h2>
+    <p>Every square is a real job ad. Here is which ads, from when, and how repeats were removed.</p>
+  </div>
+</section>
+<section class="bento">
+  <div class="wrap grid">
+    <div class="cell a reveal"><h3>Where from</h3><p>Naukri, an Indian job portal, through a public
+      <a href="https://huggingface.co/datasets/muhammetakkurt/naukri-jobs-dataset">dataset on Hugging Face</a> of data-science job searches.
+      It is one portal, not the whole Indian job market.</p></div>
+    <div class="cell b reveal"><h3>From when</h3><p><span data-k="late_2024_pct">71</span>% of the <span data-k="postings">12,800</span> postings went up between September and
+      December 2024; <span data-k="older">1,832</span> are from 2020 to 2023. It is a snapshot: most of these ads are likely closed, and demand has moved since.</p></div>
+    <div class="cell a reveal"><h3>Repeats removed</h3><p><span data-k="raw_rows">13,691</span> raw rows became <span data-k="postings">12,800</span> after removing <span data-k="duplicates_removed">891</span> repeats: the same job ID,
+      the same ad posted once per city, and near-identical ads (same company, title, skills and experience).</p></div>
+    <div class="cell b reveal"><h3>How <span data-k="market">192</span> was reached</h3><p><span data-k="matching">245</span> Data Analyst postings accept one year of experience. <span data-k="thin">53</span> name fewer than three
+      skills, too few to judge, which leaves <span data-k="market">192</span> from <span data-k="market_companies">169</span> companies; <span data-k="market_late_2024">114</span> are from September to December 2024.
+      Top cities: <span id="marketCities">Delhi NCR (50), Bengaluru (43), Mumbai (30)</span>. One posting can list several cities.</p></div>
+  </div>
+</section>
+
 <section class="kicker reveal" id="proof">
   <div class="wrap">
     <div class="eyebrow">The proof</div>
@@ -314,6 +338,8 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 10px 26px; justify-content: 
   const set = (k, v) => document.querySelectorAll(`[data-k="${k}"]`).forEach(e => e.textContent = v);
   set("postings", fmt(D.postings)); set("companies", fmt(D.companies)); set("skills", D.skills); set("market", D.market);
   set("short1", D.short_by["1"]); set("short2", D.short_by["2"]); set("short3", D.short_by["3plus"]); set("salary", fmt(D.salary_disclosed));
+  ["raw_rows", "duplicates_removed", "late_2024_pct", "older", "matching", "thin", "market_companies", "market_late_2024"].forEach(k => set(k, fmt(D[k])));
+  document.getElementById("marketCities").textContent = D.market_cities.map(([c, n]) => `${c} (${n})`).join(", ");
 
   // walls: one square per posting in the market
   const wall = (el) => { el.innerHTML = "<i></i>".repeat(D.market); return [...el.children]; };
@@ -387,10 +413,7 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 10px 26px; justify-content: 
   };
   addEventListener("scroll", onScroll, { passive: true }); onScroll();
 
-  // hero count shimmer
-  let hc = 0; const heroCount = document.getElementById("heroCount");
-  if (!reduce) { const it = setInterval(() => { hc = Math.min(D.start, hc + 1); heroCount.textContent = hc; if (hc >= D.start) clearInterval(it); }, 30); }
-  else heroCount.textContent = D.start;
+  document.getElementById("heroCount").textContent = D.start;
 
   // roles
   const roles = document.getElementById("roles");

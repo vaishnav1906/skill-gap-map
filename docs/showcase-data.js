@@ -18,6 +18,28 @@ window.SGM = {
  "role": "Data Analyst",
  "years": 1,
  "theta": 0.6,
+ "raw_rows": 13691,
+ "duplicates_removed": 891,
+ "late_2024_pct": 71,
+ "older": 1832,
+ "matching": 245,
+ "thin": 53,
+ "market_companies": 169,
+ "market_late_2024": 114,
+ "market_cities": [
+  [
+   "Delhi NCR",
+   50
+  ],
+  [
+   "Bengaluru",
+   43
+  ],
+  [
+   "Mumbai",
+   30
+  ]
+ ],
  "market": 192,
  "start": 45,
  "steps": [

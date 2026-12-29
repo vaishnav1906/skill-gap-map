@@ -25,7 +25,10 @@ ROLES = ["Data Analyst", "Business Analyst", "Data Scientist", "ML / AI Engineer
 def build() -> dict:
     df = ge.load_postings()
     stats = json.loads((ROOT / "data" / "coverage.json").read_text(encoding="utf-8"))
-    m = ge.build_market(ge.filter_postings(df, [ROLE], None, YEARS))
+    matching = ge.filter_postings(df, [ROLE], None, YEARS)
+    m = ge.build_market(matching)
+    posted = m.postings["posted"].astype("string")
+    cities = m.postings["cities"].explode().value_counts().drop("Other", errors="ignore")
     p = ge.plan(m, PROFILE, THETA, 6)
     gap = ge.need(m.sizes, THETA) - ge.matched(m, PROFILE)
     rf = ge.role_fit(df, PROFILE, THETA, ROLES, None, YEARS)
@@ -37,6 +40,12 @@ def build() -> dict:
         "companies": int(df["company"].replace("", np.nan).nunique()),
         "salary_disclosed": int(stats["salary_disclosed"]),
         "profile": PROFILE, "role": ROLE, "years": YEARS, "theta": THETA,
+        "raw_rows": int(stats["raw_rows"]), "duplicates_removed": int(stats["duplicates_removed"]),
+        "late_2024_pct": round(100 * stats["posted_sep_dec_2024_share"]), "older": int(stats["posted_before_2024"]),
+        "matching": len(matching), "thin": int(m.thin),
+        "market_companies": int(m.postings["company"].replace("", np.nan).nunique()),
+        "market_late_2024": int(posted.between("2024-09-01", "2024-12-31").fillna(False).sum()),
+        "market_cities": [[c, int(n)] for c, n in cities.head(3).items()],
         "market": int(m.n), "start": int(p["start"]),
         "steps": [{"skills": list(s["skills"]), "also": list(s.get("also", ())), "gain": int(s["gain"]),
                    "reachable": int(s["reachable"]),
