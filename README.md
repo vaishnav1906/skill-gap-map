@@ -9,6 +9,11 @@ within your reach.
 It runs entirely in your browser (Python compiled to WebAssembly via [stlite](https://github.com/whitphx/stlite)), so
 your resume never leaves your machine. The first visit downloads Python and takes about 20 seconds.
 
+<p align="center">
+  <a href="docs/media/demo.mp4"><img src="docs/media/demo.gif" alt="Skill Gap Map in use" width="760"></a><br>
+  <a href="docs/media/demo.mp4"><b>▶ Watch the full demo video</b></a>
+</p>
+
 ![Your plan: today vs after each learning step](docs/screens/plan-light.jpg)
 
 <table>
